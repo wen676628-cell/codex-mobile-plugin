@@ -41,6 +41,12 @@ $codex-mobile-pair
 
 需要不同网络访问时，在提示里说明“用任意网络/隧道配对”，插件会改用 `cloudflared` 临时隧道。需要长期远程访问时，在电脑端配置 `ALMA_RELAY_URL` 或 `BRIDGE_PUBLIC_URL` 后再启动配对。
 
+没有安装 Codex 插件时，也可以直接用公开 CLI 启动同一流程：
+
+```powershell
+npx -y github:wen676628-cell/codex-mobile-plugin pair --remote
+```
+
 ## 工具
 
 | 工具 | 作用 |

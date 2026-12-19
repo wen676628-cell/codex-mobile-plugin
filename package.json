@@ -1,0 +1,18 @@
+{
+  "name": "codex-mobile-plugin",
+  "version": "0.1.2",
+  "private": false,
+  "type": "module",
+  "description": "Codex desktop plugin and public CLI for Codex Mobile pairing",
+  "license": "MIT",
+  "bin": {
+    "codex-mobile": "./bin/codex-mobile.mjs"
+  },
+  "files": [
+    "bin",
+    "plugins/codex-mobile/scripts/codex-mobile-cli.cjs"
+  ],
+  "engines": {
+    "node": ">=22"
+  }
+}

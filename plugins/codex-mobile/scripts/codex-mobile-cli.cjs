@@ -29413,8 +29413,8 @@ function usage() {
   return `Codex Mobile pairing
 
 Usage:
-  npx codex-mobile-remote pair --remote
-  npx codex-mobile-remote install-plugin
+  npx -y github:wen676628-cell/codex-mobile-plugin pair --remote
+  npx -y github:wen676628-cell/codex-mobile-plugin install-plugin
   npm run pair:bridge -- --tunnel
 
 Options:
