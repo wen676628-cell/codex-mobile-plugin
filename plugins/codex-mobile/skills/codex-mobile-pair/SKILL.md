@@ -1,0 +1,27 @@
+---
+name: codex-mobile-pair
+description: "Start, inspect, or stop the Codex Mobile Bridge pairing session so an Android or iOS phone can connect to Codex desktop. Use when the user asks to pair their phone, connect Codex Mobile, start remote control, show the pairing QR code/link, or stop the phone connection."
+---
+
+# Codex Mobile pairing
+
+Use the `codex-mobile` MCP server for pairing. It starts Codex Bridge in the background, serves the pairing dashboard on `http://127.0.0.1:8788`, and returns the `codexremote://pair` link plus every available route.
+
+## Pair a phone
+
+1. If the user wants different-network access and `cloudflared` is installed, call `pair_device` with `network: "tunnel"`. Otherwise call it with `network: "lan"` (same Wi-Fi).
+2. Show the returned dashboard URL and pairing link in the reply.
+3. Tell the user to open Codex Mobile on the phone, tap **扫码**, and scan the QR code on the computer dashboard. If the camera is unavailable, copy the pairing link and use **手动添加服务器**.
+4. Leave the bridge running. Do not stop it unless the user asks.
+
+## Inspect or stop
+
+- Call `pairing_status` to check whether the bridge is still running and to show the current link.
+- Call `stop_pairing` when the user asks to disconnect the phone or stop the bridge.
+
+## Notes
+
+- The bridge keeps running after the tool returns; it is tied to this Codex session.
+- The pairing link contains a Bridge token. Do not paste it into unrelated chats or public issues.
+- Same-Wi-Fi pairing requires the phone and computer to be on the same network.
+- Different-network pairing uses the temporary Cloudflare URL when `network: "tunnel"` is selected. For permanent remote access, configure `ALMA_RELAY_URL` or `BRIDGE_PUBLIC_URL` on the Bridge.

@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "codex-mobile": {
+      "command": "node",
+      "args": [
+        "./scripts/pair-server.mjs"
+      ],
+      "cwd": ".",
+      "startup_timeout_sec": 30,
+      "tool_timeout_sec": 120
+    }
+  }
+}

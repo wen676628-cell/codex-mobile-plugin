@@ -1,0 +1,42 @@
+{
+  "name": "codex-mobile",
+  "version": "0.1.0",
+  "description": "Start Codex Mobile Bridge pairing from Codex desktop and show the QR code or pairing link.",
+  "author": {
+    "name": "Codex Mobile"
+  },
+  "homepage": "https://github.com/wen676628-cell/codex-mobile-plugin",
+  "repository": "https://github.com/wen676628-cell/codex-mobile-plugin",
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "codex-mobile",
+    "remote-control",
+    "pairing",
+    "bridge"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Codex Mobile",
+    "shortDescription": "Pair your phone with this computer",
+    "longDescription": "Start Codex Bridge from Codex desktop, open a local pairing dashboard with a QR code and pairing link, and keep the remote-control session ready for Codex Mobile on Android or iOS.",
+    "developerName": "Codex Mobile",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/wen676628-cell/codex-mobile-plugin",
+    "defaultPrompt": [
+      "Pair my phone with this computer",
+      "启动 Codex Mobile 手机配对",
+      "Show the Codex Mobile pairing link"
+    ],
+    "brandColor": "#4F62FF",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/logo.png",
+    "screenshots": []
+  }
+}
