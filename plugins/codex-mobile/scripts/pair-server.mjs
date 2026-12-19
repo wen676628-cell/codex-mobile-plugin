@@ -117,6 +117,17 @@ function buildLaunch(options) {
   if (options.open_dashboard === false) args.push("--no-open");
   if (options.workspace) args.push("--workspace", options.workspace);
 
+  const bundledCli = join(PLUGIN_ROOT, "scripts", "codex-mobile-cli.cjs");
+  if (existsSync(bundledCli)) {
+    return {
+      command: process.execPath,
+      args: [bundledCli, ...args],
+      cwd: process.cwd(),
+      shell: false,
+      source: "bundled Bridge CLI",
+    };
+  }
+
   const localRepo = findBridgeRepo();
   if (localRepo) {
     const built = join(localRepo, "apps", "bridge", "dist", "pair-cli.js");
@@ -350,7 +361,7 @@ function handleMessage(message) {
           ? params.protocolVersion
           : "2024-11-05",
       capabilities: { tools: {} },
-      serverInfo: { name: "codex-mobile", version: "0.1.0" },
+      serverInfo: { name: "codex-mobile", version: "0.1.1" },
       instructions:
         "Use pair_device to start Codex Mobile pairing. The bridge stays running in the background until stop_pairing is called.",
     });

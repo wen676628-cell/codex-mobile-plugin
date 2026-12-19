@@ -7,6 +7,8 @@ Codex 桌面端插件，用于启动 **Codex Mobile Bridge** 的手机配对流�
 - 在后台启动 Codex Bridge，并打开只监听 `127.0.0.1` 的配对页面；
 - 把二维码、`codexremote://pair` 链接、同一 Wi-Fi / Cloudflare 隧道 / Alma Relay 等连接方案交给 Codex，并保持进程运行。
 
+插件内自带打包后的 Bridge CLI（`scripts/codex-mobile-cli.cjs`），配对启动不依赖 GitHub 网络；只需要本机已安装 Node.js 22+ 和 Codex。
+
 ## 安装
 
 ```powershell
@@ -53,7 +55,7 @@ $codex-mobile-pair
 - Codex CLI/Desktop，支持 plugins 和 MCP
 - 同一 Wi-Fi：电脑与手机在同一局域网，放行防火墙中的 Node.js
 - 任意网络：安装 `cloudflared` 后选择 tunnel 模式
-- 没有本地 `codex-mobile-remote` 源码时，插件通过 `npx -y github:wen676628-cell/codex-mobile-remote pair ...` 启动 Bridge
+- 插件优先使用自带的 `scripts/codex-mobile-cli.cjs`；设置 `CODEX_MOBILE_REPO` 时也可改用本地 Bridge 源码
 
 ## 本地开发
 
