@@ -192,6 +192,7 @@ function formatRoutes(details) {
           return "";
         }
       })();
+      if (host.includes("opentunnel.xyz")) return "任意网络 · OpenTunnel（固定域名）";
       if (host.includes("trycloudflare.com")) return "任意网络 · Cloudflare 隧道";
       if (host.includes("serveousercontent.com") || host.includes("serveo.net")) {
         return "任意网络 · Serveo 隧道";
@@ -235,12 +236,13 @@ function formatPairing(details, source) {
           "不同网络请任选一种后重新配对：",
           "  1) Tailscale：电脑和手机登录同一 Tailscale 账号，再运行一次 pair_device",
           "  2) 自建/托管 Relay：设置 ALMA_RELAY_URL 后重新运行",
-          "  3) 已有 HTTPS 隧道：npx -y github:wen676628-cell/codex-mobile-plugin pair --remote --public-url https://你的公网地址",
-          "  4) 同一 Wi-Fi：直接使用上面的局域网地址，无需跨网",
+          "  3) OpenTunnel 固定域名：npx -y github:wen676628-cell/codex-mobile-plugin pair --remote --opentunnel",
+          "  4) 已有 HTTPS 隧道：npx -y github:wen676628-cell/codex-mobile-plugin pair --remote --public-url https://你的公网地址",
+          "  5) 同一 Wi-Fi：直接使用上面的局域网地址，无需跨网",
           "",
         ]
       : []),
-    "不同网络方案：Cloudflare / Serveo 自动回退、Alma Relay、Tailscale 私有网络、已命名 Cloudflare/ngrok/frp HTTPS、手动粘贴链接；配对页面已全部列出。",
+    "不同网络方案：OpenTunnel 固定域名（优先，重启不变）、Cloudflare / Serveo 自动回退、Alma Relay、Tailscale 私有网络、已命名 Cloudflare/ngrok/frp HTTPS、手动粘贴链接；配对页面已全部列出。",
     "",
     "手机端：打开 Codex Mobile → 扫码，扫描电脑端配对页面中的二维码；无法扫码时复制上面的 codexremote:// 链接，在“手动添加服务器”里粘贴。",
     "",
@@ -286,7 +288,7 @@ async function startPairing(options = {}) {
           true,
         ),
       );
-    }, 150_000);
+    }, 300_000);
 
     const ready = (details) => {
       if (settled) return;
@@ -405,7 +407,7 @@ function handleMessage(message) {
           ? params.protocolVersion
           : "2024-11-05",
       capabilities: { tools: {} },
-      serverInfo: { name: "codex-mobile", version: "0.1.4" },
+      serverInfo: { name: "codex-mobile", version: "0.1.5" },
       instructions:
         "Use pair_device to start Codex Mobile pairing. The bridge stays running in the background until stop_pairing is called.",
     });

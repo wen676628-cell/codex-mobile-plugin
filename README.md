@@ -41,7 +41,8 @@ $codex-mobile-pair
 
 默认的 `pair_device` 会同时保留同一 Wi-Fi 地址，并尝试不同网络方案：
 
-- Cloudflare Quick Tunnel（优先）
+- OpenTunnel 固定域名（优先，`https://<route>.<id>.opentunnel.xyz`，电脑重启后地址不变）
+- Cloudflare Quick Tunnel（OpenTunnel 不可用时）
 - Serveo SSH 隧道（Cloudflare 429 / 不可用时自动回退）
 - Alma Relay（配置 `ALMA_RELAY_URL` 后）
 - Tailscale 100.x 私有地址（自动发现）
@@ -69,7 +70,7 @@ npx -y github:wen676628-cell/codex-mobile-plugin pair --remote --tunnel
 - Node.js 22+
 - Codex CLI/Desktop，支持 plugins 和 MCP
 - 同一 Wi-Fi：电脑与手机在同一局域网，放行防火墙中的 Node.js
-- 任意网络（自动）：`pair --remote --tunnel` 先试 Cloudflare Quick Tunnel，遇到 429 或不可用时自动回退 Serveo SSH 隧道
+- 任意网络（自动）：`pair --remote --tunnel` 先试 OpenTunnel 固定域名，失败再试 Cloudflare Quick Tunnel，遇到 429 或不可用时自动回退 Serveo SSH 隧道
 - 任意网络（其他方案）：`--relay https://relay.example.com`、Tailscale 100.x、`--public-url https://你的固定HTTPS地址`（ngrok / frp / 命名 Cloudflare Tunnel），配对页面会全部列出
 - 插件优先使用自带的 `scripts/codex-mobile-cli.cjs`；设置 `CODEX_MOBILE_REPO` 时也可改用本地 Bridge 源码
 
