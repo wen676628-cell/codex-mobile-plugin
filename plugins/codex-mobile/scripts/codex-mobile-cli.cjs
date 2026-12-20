@@ -2458,24 +2458,24 @@ function getDiscriminatedOption(union2, value) {
     map2 = discriminatorMap(internals.def);
     internals.bag.optionsMap = map2;
   }
-  const option = map2.get(value);
-  if (option === null)
+  const option2 = map2.get(value);
+  if (option2 === null)
     throw new Error(`Ambiguous discriminator value "${String(value)}"`);
-  return option;
+  return option2;
 }
 function discriminatorMap(def) {
   const map2 = /* @__PURE__ */ new Map();
-  for (const option of def.options) {
-    const values = option._zod.propValues?.[def.discriminator];
+  for (const option2 of def.options) {
+    const values = option2._zod.propValues?.[def.discriminator];
     if (!values || values.size === 0)
-      throw new Error(`Invalid discriminated union option at index "${def.options.indexOf(option)}"`);
+      throw new Error(`Invalid discriminated union option at index "${def.options.indexOf(option2)}"`);
     for (const value of values) {
       if (map2.has(value)) {
         if (value !== void 0)
           throw new Error(`Duplicate discriminator value "${String(value)}"`);
         map2.set(value, null);
       } else {
-        map2.set(value, option);
+        map2.set(value, option2);
       }
     }
   }
@@ -3657,7 +3657,7 @@ var init_schemas = __esm({
       defineLazyInternal(inst, "optout", (zod) => zod.def.options.some((o) => o._zod.optout === "optional") ? "optional" : void 0);
       defineLazyInternal(inst, "values", (zod) => {
         if (zod.def.options.every((o) => o._zod.values)) {
-          return new Set(zod.def.options.flatMap((option) => Array.from(option._zod.values)));
+          return new Set(zod.def.options.flatMap((option2) => Array.from(option2._zod.values)));
         }
         return void 0;
       });
@@ -3675,8 +3675,8 @@ var init_schemas = __esm({
         }
         let async = false;
         const results = [];
-        for (const option of def.options) {
-          const result = option._zod.run({
+        for (const option2 of def.options) {
+          const result = option2._zod.run({
             value: payload.value,
             issues: []
           }, ctx);
@@ -3706,8 +3706,8 @@ var init_schemas = __esm({
         }
         let async = false;
         const results = [];
-        for (const option of def.options) {
-          const result = option._zod.run({
+        for (const option2 of def.options) {
+          const result = option2._zod.run({
             value: payload.value,
             issues: []
           }, ctx);
@@ -3732,10 +3732,10 @@ var init_schemas = __esm({
       defineLazyInternal(inst, "propValues", (zod) => {
         const propValues = {};
         let undefinedCount = 0;
-        for (const option of zod.def.options) {
-          const pv = option._zod.propValues;
+        for (const option2 of zod.def.options) {
+          const pv = option2._zod.propValues;
           if (!pv || Object.keys(pv).length === 0)
-            throw new Error(`Invalid discriminated union option at index "${zod.def.options.indexOf(option)}"`);
+            throw new Error(`Invalid discriminated union option at index "${zod.def.options.indexOf(option2)}"`);
           if (pv[zod.def.discriminator]?.has(void 0))
             undefinedCount++;
           for (const [k, v] of Object.entries(pv)) {
@@ -3751,8 +3751,8 @@ var init_schemas = __esm({
           propValues[zod.def.discriminator]?.delete(void 0);
         return propValues;
       });
-      def.options.forEach((option, i) => {
-        const propShape = rawShape(option._zod.def);
+      def.options.forEach((option2, i) => {
+        const propShape = rawShape(option2._zod.def);
         if (propShape && !Object.prototype.hasOwnProperty.call(propShape, def.discriminator)) {
           throw new Error(`Invalid discriminated union option at index "${i}"`);
         }
@@ -14153,8 +14153,8 @@ function generateDiscriminatedUnionCheck(doc, ctx, def, accessor) {
   doc.write(`let ${outputVar};`);
   let firstBranch = true;
   const claimed = /* @__PURE__ */ new Set();
-  for (const option of def.options) {
-    const values = option._zod.propValues?.[def.discriminator];
+  for (const option2 of def.options) {
+    const values = option2._zod.propValues?.[def.discriminator];
     if (!values || values.size === 0) {
       throw new ZodCompileUnsupportedError("discriminated union option without static discriminator values");
     }
@@ -14168,7 +14168,7 @@ function generateDiscriminatedUnionCheck(doc, ctx, def, accessor) {
     const prefix = firstBranch ? "if" : "else if";
     doc.write(`${prefix} (${conditions.join(" || ")}) {`);
     doc.indented((d) => {
-      const branchOutput = generateCheck(d, ctx, option, accessor);
+      const branchOutput = generateCheck(d, ctx, option2, accessor);
       d.write(`${outputVar} = ${branchOutput};`);
     });
     doc.write(`}`);
@@ -15809,14 +15809,14 @@ function compactTypeUnion(schema) {
   if (!Array.isArray(options) || options.length === 0 || schema.type !== void 0)
     return;
   const types = [];
-  for (const option of options) {
-    if (!option || typeof option !== "object")
+  for (const option2 of options) {
+    if (!option2 || typeof option2 !== "object")
       return;
-    compactTypeUnion(option);
-    const keys = Object.keys(option);
+    compactTypeUnion(option2);
+    const keys = Object.keys(option2);
     if (keys.length !== 1 || keys[0] !== "type")
       return;
-    const type = option.type;
+    const type = option2.type;
     for (const member of Array.isArray(type) ? type : [type]) {
       if (typeof member !== "string")
         return;
@@ -16104,8 +16104,8 @@ function isTransforming(_schema, _ctx) {
     return false;
   }
   if (def.type === "union") {
-    for (const option of def.options) {
-      if (isTransforming(option, ctx))
+    for (const option2 of def.options) {
+      if (isTransforming(option2, ctx))
         return true;
     }
     return false;
@@ -26461,6 +26461,10 @@ function isLinkLocalIpv4(address) {
   const octets = ipv4Octets(address);
   return octets[0] === 169 && octets[1] === 254;
 }
+function isTailscaleIpv4(address) {
+  const octets = ipv4Octets(address);
+  return octets.length === 4 && octets[0] === 100 && (octets[1] ?? 0) >= 64 && (octets[1] ?? 0) <= 127;
+}
 function privateNetworkRank(address) {
   if (isPrivateIpv4(address)) {
     if (address.startsWith("192.168.")) return 0;
@@ -26496,19 +26500,22 @@ function normalizeBaseUrl(raw) {
   return `${url2.protocol}//${url2.host}${pathname === "/" ? "" : pathname}`;
 }
 function buildDirectPairingLink(directUrl, token, name) {
-  const direct = normalizeBaseUrl(directUrl);
+  const candidates = (Array.isArray(directUrl) ? directUrl : [directUrl]).map(normalizeBaseUrl).filter((url2, index, list) => list.indexOf(url2) === index);
   const link = new URL("codexremote://pair");
   link.searchParams.set("v", "1");
-  link.searchParams.set("direct", direct);
+  for (const direct of candidates) link.searchParams.append("direct", direct);
   link.searchParams.set("token", token);
   if (name?.trim()) link.searchParams.set("name", name.trim());
   return link.toString();
 }
-function buildRelayPairingLink(relayUrl, token, name) {
+function buildRelayPairingLink(relayUrl, token, name, directUrls = []) {
   const relay = normalizeBaseUrl(relayUrl);
   const link = new URL("codexremote://pair");
   link.searchParams.set("v", "1");
   link.searchParams.set("relay", relay);
+  for (const direct of directUrls.map(normalizeBaseUrl)) {
+    link.searchParams.append("direct", direct);
+  }
   link.searchParams.set("token", token);
   if (name?.trim()) link.searchParams.set("name", name.trim());
   return link.toString();
@@ -26531,7 +26538,7 @@ function buildBridgePairingDetails(input2) {
   const configuredHost = !LOOPBACK_HOSTS.has(host.toLowerCase()) && !WILDCARD_HOSTS.has(host) ? host : void 0;
   if (input2.publicUrl) {
     const publicUrl = normalizeBaseUrl(input2.publicUrl);
-    const pairingLink = buildDirectPairingLink(
+    const pairingLink2 = buildDirectPairingLink(
       publicUrl,
       token,
       input2.name
@@ -26540,17 +26547,17 @@ function buildBridgePairingDetails(input2) {
       url: publicUrl,
       label: "Private tunnel / public Bridge URL",
       kind: "public",
-      pairingLink
+      pairingLink: pairingLink2
     });
   }
   if (input2.relayUrl) {
     const relayUrl = normalizeBaseUrl(input2.relayUrl);
-    const pairingLink = buildRelayPairingLink(relayUrl, token, input2.name);
+    const pairingLink2 = buildRelayPairingLink(relayUrl, token, input2.name);
     endpoints.push({
       url: `${relayUrl}/c/${encodeURIComponent(token)}`,
       label: "Alma Relay",
       kind: "relay",
-      pairingLink
+      pairingLink: pairingLink2
     });
   }
   if (configuredHost && !LOOPBACK_HOSTS.has(configuredHost.toLowerCase())) {
@@ -26564,15 +26571,24 @@ function buildBridgePairingDetails(input2) {
   } else if (canBindLan) {
     for (const address of listLanIpv4Addresses(input2.interfaces)) {
       const url2 = `http://${address}:${port}`;
-      endpoints.push({
-        url: url2,
-        label: "Phone on the same Wi-Fi",
-        kind: "lan",
-        pairingLink: buildDirectPairingLink(url2, token, input2.name)
-      });
+      if (isTailscaleIpv4(address)) {
+        endpoints.push({
+          url: url2,
+          label: "Tailscale private network",
+          kind: "tailscale",
+          pairingLink: buildDirectPairingLink(url2, token, input2.name)
+        });
+      } else {
+        endpoints.push({
+          url: url2,
+          label: "Phone on the same Wi-Fi",
+          kind: "lan",
+          pairingLink: buildDirectPairingLink(url2, token, input2.name)
+        });
+      }
     }
   }
-  const preferred = endpoints.find((endpoint) => endpoint.kind === "relay") ?? endpoints.find((endpoint) => endpoint.kind === "public") ?? endpoints.find((endpoint) => endpoint.kind === "lan") ?? endpoints.find((endpoint) => endpoint.kind === "configured");
+  const preferred = endpoints.find((endpoint) => endpoint.kind === "relay") ?? endpoints.find((endpoint) => endpoint.kind === "public") ?? endpoints.find((endpoint) => endpoint.kind === "tailscale") ?? endpoints.find((endpoint) => endpoint.kind === "lan") ?? endpoints.find((endpoint) => endpoint.kind === "configured");
   const phoneReachable = Boolean(preferred);
   if (!phoneReachable) {
     warnings.push(
@@ -26583,11 +26599,26 @@ function buildBridgePairingDetails(input2) {
       "Keep the computer and phone on the same Wi-Fi and allow Node.js through the firewall when prompted."
     );
   }
+  const roleOrder = {
+    relay: 0,
+    public: 1,
+    tailscale: 2,
+    lan: 3,
+    configured: 4,
+    loopback: 5
+  };
+  const directCandidates = endpoints.filter((endpoint) => endpoint.kind !== "loopback" && endpoint.kind !== "relay").map((endpoint) => endpoint.url).filter((url2, index, list) => list.indexOf(url2) === index).sort((left, right) => {
+    const leftKind = endpoints.find((item) => item.url === left)?.kind ?? "lan";
+    const rightKind = endpoints.find((item) => item.url === right)?.kind ?? "lan";
+    return roleOrder[leftKind] - roleOrder[rightKind];
+  });
+  const relayEndpoint = endpoints.find((endpoint) => endpoint.kind === "relay");
+  const pairingLink = relayEndpoint ? buildRelayPairingLink(input2.relayUrl, token, input2.name, directCandidates) : directCandidates.length > 0 ? buildDirectPairingLink(directCandidates, token, input2.name) : void 0;
   return {
     endpoints,
     localUrl,
     phoneReachable,
-    pairingLink: preferred?.pairingLink,
+    pairingLink: pairingLink ?? preferred?.pairingLink,
     warnings
   };
 }
@@ -27724,46 +27755,95 @@ function renderQr(text) {
     });
   });
 }
+function endpointHost(endpoint) {
+  try {
+    return new URL(endpoint.url).hostname.toLowerCase();
+  } catch {
+    return "";
+  }
+}
 function endpointKindLabel(endpoint) {
   switch (endpoint.kind) {
     case "lan":
       return "\u540C\u4E00 Wi-Fi";
-    case "public":
-      return "\u4EFB\u610F\u7F51\u7EDC \xB7 \u516C\u7F51\u96A7\u9053";
+    case "tailscale":
+      return "Tailscale \u79C1\u6709\u7F51\u7EDC";
     case "relay":
       return "\u4EFB\u610F\u7F51\u7EDC \xB7 Alma Relay";
     case "configured":
       return "\u5DF2\u914D\u7F6E\u5730\u5740";
+    case "public": {
+      const host = endpointHost(endpoint);
+      if (host.includes("trycloudflare.com")) return "\u4EFB\u610F\u7F51\u7EDC \xB7 Cloudflare \u96A7\u9053";
+      if (host.includes("serveousercontent.com") || host.includes("serveo.net")) {
+        return "\u4EFB\u610F\u7F51\u7EDC \xB7 Serveo \u96A7\u9053";
+      }
+      return "\u4EFB\u610F\u7F51\u7EDC \xB7 \u516C\u7F51 HTTPS";
+    }
     case "loopback":
       return "\u8FD9\u53F0\u7535\u8111";
   }
 }
-function renderEndpoint(endpoint) {
+function renderEndpoint(endpoint, index, isPrimary) {
   if (!endpoint.pairingLink) return "";
   return `
-    <article class="route">
+    <article class="route${isPrimary ? " primary" : ""}">
       <div class="route-head">
         <span class="tag">${escapeHtml(endpointKindLabel(endpoint))}</span>
+        ${isPrimary ? `<span class="primary-tag">\u5F53\u524D\u4E3B\u94FE\u63A5</span>` : ""}
         <span class="route-url">${escapeHtml(endpoint.url)}</span>
       </div>
       <div class="copy-row">
         <code class="link">${escapeHtml(endpoint.pairingLink)}</code>
-        <button class="copy" type="button" data-copy="${escapeHtml(endpoint.pairingLink)}">\u590D\u5236\u94FE\u63A5</button>
+        <div class="route-actions">
+          <button class="copy secondary" type="button" data-show-qr="${index}">\u4E8C\u7EF4\u7801</button>
+          <button class="copy" type="button" data-copy="${escapeHtml(endpoint.pairingLink)}">\u590D\u5236\u94FE\u63A5</button>
+        </div>
       </div>
     </article>`;
+}
+function option(title, description, command, active) {
+  return `
+    <div class="option">
+      <div class="option-head">
+        <h3>${escapeHtml(title)}</h3>
+        ${active ? `<span class="active-tag">${escapeHtml(active)}</span>` : ""}
+      </div>
+      <p>${escapeHtml(description)}</p>
+      <code class="cmd">${escapeHtml(command)}</code>
+    </div>`;
 }
 async function renderPage(options) {
   const { details } = options;
   const preferred = details.endpoints.find(
     (endpoint) => endpoint.pairingLink === details.pairingLink
   );
-  const routes = details.endpoints.filter((endpoint) => endpoint.kind !== "loopback" && endpoint.pairingLink).map(renderEndpoint).join("\n");
-  const qr = details.pairingLink ? await renderQr(details.pairingLink) : "";
-  const hasAnyNetwork = details.endpoints.some(
-    (endpoint) => endpoint.kind === "public" || endpoint.kind === "relay"
-  );
-  const tunnelCommand = options.tunnelCommand ?? "npx -y github:wen676628-cell/codex-mobile-remote pair --remote --tunnel";
-  const relayHint = options.relayHint ?? "\u8BBE\u7F6E ALMA_RELAY_URL \u540E\u91CD\u65B0\u542F\u52A8\u914D\u5BF9\uFF0C\u4E8C\u7EF4\u7801\u4F1A\u81EA\u52A8\u5207\u6362\u4E3A Relay \u94FE\u63A5\u3002";
+  const routable = details.endpoints.filter((endpoint) => endpoint.kind !== "loopback" && endpoint.pairingLink).sort((left, right) => {
+    if (left === preferred) return -1;
+    if (right === preferred) return 1;
+    return 0;
+  });
+  const routes = routable.map(
+    (endpoint, index) => renderEndpoint(endpoint, index, endpoint === preferred)
+  ).join("\n");
+  const qrPanels = [];
+  for (let index = 0; index < routable.length; index += 1) {
+    const endpoint = routable[index];
+    const qr = await renderQr(endpoint.pairingLink);
+    qrPanels.push(`
+      <div class="qr-panel" data-qr-panel="${index}"${endpoint === preferred ? "" : " hidden"}>
+        <div class="qr-kind">${escapeHtml(endpointKindLabel(endpoint))}</div>
+        <pre aria-label="${escapeHtml(endpointKindLabel(endpoint))}\u4E8C\u7EF4\u7801">${escapeHtml(qr)}</pre>
+        <div class="qr-url">${escapeHtml(endpoint.url)}</div>
+      </div>`);
+  }
+  const hasRoutable = routable.length > 0;
+  const hasPublic = routable.some((endpoint) => endpoint.kind === "public");
+  const hasRelay = routable.some((endpoint) => endpoint.kind === "relay");
+  const hasTailscale = routable.some((endpoint) => endpoint.kind === "tailscale");
+  const tunnelCommand = options.tunnelCommand ?? "npx -y github:wen676628-cell/codex-mobile-plugin pair --remote --tunnel";
+  const relayHint = options.relayHint ?? "\u8BBE\u7F6E ALMA_RELAY_URL\uFF08\u9700\u8981\u6CE8\u518C\u5BC6\u94A5\u65F6\u540C\u65F6\u8BBE\u7F6E RELAY_REGISTRATION_KEY\uFF09\u540E\u91CD\u65B0\u542F\u52A8\u914D\u5BF9\uFF0C\u9875\u9762\u4F1A\u81EA\u52A8\u52A0\u5165 Relay \u94FE\u63A5\u3002";
+  const owner = "wen676628-cell";
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -27774,8 +27854,9 @@ async function renderPage(options) {
     :root { color-scheme: light dark; --bg:#f6f7fb; --card:#fff; --fg:#17181c; --muted:#676b78; --line:#e4e6ee; --accent:#4f62ff; --accent-2:#10a37f; --code:#f0f2f8; }
     @media (prefers-color-scheme: dark) { :root { --bg:#101116; --card:#181a22; --fg:#f4f5fb; --muted:#a8acbb; --line:#2a2d3a; --accent:#8b97ff; --accent-2:#55d6b0; --code:#11131a; } }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
-    main { width:min(980px, calc(100% - 32px)); margin:32px auto 56px; }
+    main { width:min(1020px, calc(100% - 32px)); margin:32px auto 56px; }
     header { display:flex; align-items:center; gap:16px; margin-bottom:24px; }
     .mark { width:74px; height:74px; border-radius:22px; background:linear-gradient(145deg,#93a4ff,#3b50ff); color:#fff; display:grid; place-items:center; font:700 26px/1 ui-monospace,monospace; box-shadow:0 12px 32px rgba(63,76,255,.28); }
     h1 { margin:0; font-size:28px; line-height:1.15; letter-spacing:-.02em; }
@@ -27784,29 +27865,37 @@ async function renderPage(options) {
     .card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:22px; box-shadow:0 10px 34px rgba(20,25,60,.06); }
     .qr-card { text-align:center; position:sticky; top:18px; }
     .qr-card h2 { margin:0 0 4px; font-size:18px; }
-    .qr-card p { margin:0 0 16px; color:var(--muted); font-size:13px; }
+    .qr-card > p { margin:0 0 16px; color:var(--muted); font-size:13px; }
+    .qr-kind { margin-bottom:10px; color:var(--accent); font-size:12px; font-weight:700; }
+    .qr-url { margin-top:12px; color:var(--muted); font:12px/1.35 ui-monospace,monospace; overflow-wrap:anywhere; }
     pre { margin:0; padding:18px 10px; border-radius:16px; background:var(--code); font:12px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace; overflow:auto; text-align:center; }
     .hint { margin-top:14px; color:var(--muted); font-size:12.5px; }
     h2 { margin:0 0 14px; font-size:19px; }
     .route { border:1px solid var(--line); border-radius:16px; padding:14px; margin:0 0 12px; }
+    .route.primary { border-color:color-mix(in srgb, var(--accent) 45%, var(--line)); }
     .route-head { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
     .tag { display:inline-flex; padding:4px 9px; border-radius:999px; background:rgba(79,98,255,.12); color:var(--accent); font-size:12px; font-weight:650; }
+    .primary-tag { display:inline-flex; padding:4px 9px; border-radius:999px; background:rgba(16,163,127,.12); color:var(--accent-2); font-size:12px; font-weight:650; }
     .route-url { color:var(--muted); font:12.5px/1.3 ui-monospace,monospace; overflow-wrap:anywhere; }
-    .copy-row { display:flex; gap:8px; align-items:center; }
+    .copy-row { display:flex; gap:8px; align-items:stretch; }
+    .route-actions { display:flex; flex-direction:column; gap:6px; }
     .link { flex:1; min-width:0; padding:10px 12px; border-radius:10px; background:var(--code); font:12px/1.35 ui-monospace,monospace; overflow-wrap:anywhere; }
-    button.copy { flex:0 0 auto; border:0; border-radius:10px; padding:10px 13px; background:var(--accent); color:#fff; font-weight:650; cursor:pointer; }
+    button.copy { flex:0 0 auto; border:0; border-radius:10px; padding:8px 12px; background:var(--accent); color:#fff; font-weight:650; cursor:pointer; white-space:nowrap; }
+    button.copy.secondary { background:transparent; color:var(--accent); border:1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); }
     button.copy:active { transform:translateY(1px); }
-    button.copy.done { background:var(--accent-2); }
+    button.copy.done { background:var(--accent-2); color:#fff; }
     .note { border-left:3px solid var(--accent); padding:2px 0 2px 12px; color:var(--muted); margin:16px 0 0; }
+    .section-title { margin:22px 0 8px; font-size:15px; }
     .option { padding:14px 0; border-top:1px solid var(--line); }
-    .option:first-of-type { border-top:0; padding-top:0; }
-    .option h3 { margin:0 0 6px; font-size:14px; }
+    .option-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px; }
+    .option h3 { margin:0; font-size:14px; }
+    .active-tag { display:inline-flex; padding:3px 8px; border-radius:999px; background:rgba(16,163,127,.14); color:var(--accent-2); font-size:11px; font-weight:700; }
     .option p { margin:0 0 8px; color:var(--muted); font-size:13px; }
     code.cmd { display:block; padding:10px 12px; border-radius:10px; background:var(--code); font:12px/1.45 ui-monospace,monospace; overflow-wrap:anywhere; }
     footer { margin-top:18px; color:var(--muted); font-size:12.5px; text-align:center; }
     .status { display:inline-flex; align-items:center; gap:7px; color:var(--accent-2); font-weight:650; }
     .dot { width:8px; height:8px; border-radius:50%; background:currentColor; box-shadow:0 0 0 4px rgba(16,163,127,.14); }
-    @media (max-width:760px) { main { margin-top:20px; } .grid { grid-template-columns:1fr; } .qr-card { position:static; } header { align-items:flex-start; } }
+    @media (max-width:760px) { main { margin-top:20px; } .grid { grid-template-columns:1fr; } .qr-card { position:static; } header { align-items:flex-start; } .copy-row { flex-direction:column; } .route-actions { flex-direction:row; } }
   </style>
 </head>
 <body>
@@ -27815,34 +27904,49 @@ async function renderPage(options) {
       <div class="mark" aria-hidden="true">&gt;_</div>
       <div>
         <h1>Codex Mobile \u914D\u5BF9</h1>
-        <p>\u8BA9\u624B\u673A\u8FDE\u63A5\u8FD9\u53F0\u7535\u8111\u4E0A\u7684 Codex\u3002\u4FDD\u6301\u6B64\u7A97\u53E3\u548C\u914D\u5BF9\u8FDB\u7A0B\u8FD0\u884C\u3002</p>
+        <p>\u8BA9\u624B\u673A\u8FDE\u63A5\u8FD9\u53F0\u7535\u8111\u4E0A\u7684 Codex\u3002\u540C\u4E00 Wi-Fi \u6216\u4E0D\u540C\u7F51\u7EDC\uFF0C\u90FD\u4ECE\u8FD9\u91CC\u9009\u62E9\u3002</p>
       </div>
     </header>
     <div class="grid">
       <section class="card qr-card">
         <h2>\u624B\u673A\u626B\u7801</h2>
-        <p>\u6253\u5F00 Codex Mobile\uFF0C\u70B9\u201C\u626B\u7801\u201D\uFF0C\u5BF9\u51C6\u4E0B\u9762\u7684\u4E8C\u7EF4\u7801</p>
-        ${qr ? `<pre aria-label="\u914D\u5BF9\u4E8C\u7EF4\u7801">${escapeHtml(qr)}</pre>` : `<p class="hint">\u8FD8\u6CA1\u6709\u53EF\u7528\u7684\u914D\u5BF9\u94FE\u63A5\u3002</p>`}
+        <p>\u6253\u5F00 Codex Mobile\uFF0C\u70B9\u201C\u626B\u7801\u201D\uFF0C\u5BF9\u51C6\u5F53\u524D\u4E8C\u7EF4\u7801</p>
+        ${hasRoutable ? qrPanels.join("\n") : `<p class="hint">\u8FD8\u6CA1\u6709\u53EF\u7528\u7684\u624B\u673A\u914D\u5BF9\u94FE\u63A5\u3002\u8BF7\u68C0\u67E5 Bridge \u662F\u5426\u5141\u8BB8\u5C40\u57DF\u7F51/\u516C\u7F51\u8BBF\u95EE\u3002</p>`}
         <div class="hint"><span class="status"><span class="dot"></span>Bridge \u5DF2\u5728\u7535\u8111\u7AEF\u542F\u52A8</span></div>
-        ${preferred ? `<p class="hint">\u5F53\u524D\u4E3B\u94FE\u63A5\uFF1A${escapeHtml(endpointKindLabel(preferred))}</p>` : ""}
       </section>
       <section class="card">
-        <h2>\u914D\u5BF9\u94FE\u63A5\u4E0E\u8FDE\u63A5\u65B9\u6848</h2>
+        <h2>\u53EF\u7528\u914D\u5BF9\u94FE\u63A5</h2>
         ${routes || `<p class="hint">\u6CA1\u6709\u53EF\u7528\u7684\u624B\u673A\u94FE\u63A5\u3002\u8BF7\u91CD\u542F\u914D\u5BF9\u5E76\u5141\u8BB8\u5C40\u57DF\u7F51\u8BBF\u95EE\uFF0C\u6216\u914D\u7F6E Relay / \u516C\u7F51 URL\u3002</p>`}
-        ${hasAnyNetwork ? "" : `<div class="option">
-                <h3>\u4E0D\u540C\u7F51\u7EDC \xB7 Cloudflare \u4E34\u65F6\u96A7\u9053</h3>
-                <p>\u624B\u673A\u548C\u7535\u8111\u4E0D\u5728\u540C\u4E00 Wi-Fi \u65F6\uFF0C\u5728\u53E6\u4E00\u4E2A\u7EC8\u7AEF\u8FD0\u884C\uFF1A</p>
-                <code class="cmd">${escapeHtml(tunnelCommand)}</code>
-              </div>
-              <div class="option">
-                <h3>\u4E0D\u540C\u7F51\u7EDC \xB7 Alma Relay / \u81EA\u5EFA HTTPS</h3>
-                <p>${escapeHtml(relayHint)}</p>
-              </div>`}
+        ${hasRoutable ? `<p class="hint">\u70B9\u4EFB\u610F\u8DEF\u7531\u7684\u201C\u4E8C\u7EF4\u7801\u201D\u53EF\u5207\u6362\u5DE6\u4FA7\u4E8C\u7EF4\u7801\uFF1B\u4E0D\u540C\u7F51\u7EDC\u8BF7\u4F18\u5148\u4F7F\u7528\u516C\u7F51\u3001Relay \u6216 Tailscale \u8DEF\u7EBF\u3002</p>` : ""}
+        <h2 class="section-title">\u4E0D\u540C\u7F51\u7EDC\u8FDE\u63A5\u65B9\u6848</h2>
+        ${option(
+    "Cloudflare / Serveo \u4E34\u65F6\u96A7\u9053",
+    "\u81EA\u52A8\u5148\u5C1D\u8BD5 Cloudflare Quick Tunnel\uFF1B\u5982\u679C Cloudflare \u8FD4\u56DE 429 \u6216\u4E0D\u53EF\u7528\uFF0C\u4F1A\u81EA\u52A8\u56DE\u9000\u5230 Serveo SSH \u96A7\u9053\uFF0C\u5E76\u540C\u65F6\u4FDD\u7559\u540C\u4E00 Wi-Fi \u5730\u5740\u3002",
+    tunnelCommand,
+    hasPublic ? "\u5F53\u524D\u5DF2\u6709\u516C\u7F51\u96A7\u9053" : void 0
+  )}
+        ${option(
+    "Alma Relay / \u81EA\u5EFA\u4E2D\u7EE7",
+    relayHint,
+    `$env:ALMA_RELAY_URL="https://relay.example.com"; npx -y github:${owner}/codex-mobile-plugin pair --remote`,
+    hasRelay ? "Relay \u5DF2\u63A5\u5165" : void 0
+  )}
+        ${option(
+    "Tailscale \u79C1\u6709\u7F51\u7EDC",
+    "\u7535\u8111\u548C\u624B\u673A\u767B\u5F55\u540C\u4E00 Tailscale \u8D26\u53F7\u540E\uFF0CBridge \u4F1A\u81EA\u52A8\u53D1\u73B0 100.x \u5730\u5740\uFF1B\u4E5F\u53EF\u628A Tailscale Funnel \u7684 https \u5730\u5740\u586B\u5165 BRIDGE_PUBLIC_URL\u3002",
+    `$env:BRIDGE_PUBLIC_URL="https://your-tailnet.ts.net"; npx -y github:${owner}/codex-mobile-plugin pair --remote`,
+    hasTailscale ? "\u5DF2\u53D1\u73B0 Tailscale \u5730\u5740" : void 0
+  )}
+        ${option(
+    "\u5DF2\u547D\u540D Cloudflare Tunnel / ngrok / frp / \u5176\u4ED6 HTTPS",
+    "\u5DF2\u6709\u56FA\u5B9A HTTPS \u96A7\u9053\u65F6\uFF0C\u628A\u516C\u7F51\u5730\u5740\u4F20\u7ED9 Bridge\uFF1B\u914D\u5BF9\u9875\u4F1A\u628A\u8BE5\u5730\u5740\u4F5C\u4E3A\u4E3B\u4E8C\u7EF4\u7801\uFF0C\u5E76\u7EE7\u7EED\u5217\u51FA\u540C\u4E00 Wi-Fi \u5730\u5740\u3002",
+    `$env:BRIDGE_PUBLIC_URL="https://your-public-url"; npx -y github:${owner}/codex-mobile-plugin pair --remote`
+  )}
         <div class="option">
-          <h3>\u624B\u52A8\u7C98\u8D34</h3>
-          <p>\u624B\u673A\u65E0\u6CD5\u626B\u7801\u65F6\uFF0C\u70B9\u4E0A\u9762\u4EFB\u610F\u201C\u590D\u5236\u94FE\u63A5\u201D\uFF0C\u5728\u624B\u673A\u7AEF\u9009\u62E9\u201C\u624B\u52A8\u6DFB\u52A0\u670D\u52A1\u5668\u201D\u5E76\u7C98\u8D34\u3002</p>
+          <h3>\u624B\u52A8\u7C98\u8D34\u94FE\u63A5</h3>
+          <p>\u624B\u673A\u65E0\u6CD5\u626B\u7801\u65F6\uFF0C\u70B9\u4EFB\u610F\u8DEF\u7531\u7684\u201C\u590D\u5236\u94FE\u63A5\u201D\uFF0C\u5728\u624B\u673A\u7AEF\u9009\u62E9\u201C\u6DFB\u52A0\u670D\u52A1\u5668 / \u624B\u52A8\u6DFB\u52A0\u670D\u52A1\u5668\u201D\u5E76\u7C98\u8D34\u3002</p>
         </div>
-        <p class="note">\u4E0D\u8981\u628A\u8FD9\u6761\u914D\u5BF9\u94FE\u63A5\u53D1\u7ED9\u522B\u4EBA\uFF1B\u94FE\u63A5\u5305\u542B\u8FDE\u63A5\u8FD9\u53F0\u7535\u8111\u7684 Bridge token\u3002</p>
+        <p class="note">\u4E0D\u8981\u628A\u914D\u5BF9\u94FE\u63A5\u53D1\u7ED9\u522B\u4EBA\uFF1B\u94FE\u63A5\u5305\u542B\u8FDE\u63A5\u8FD9\u53F0\u7535\u8111\u7684 Bridge token\u3002</p>
       </section>
     </div>
     <footer>Codex Mobile ${escapeHtml(options.version ?? "0.1.0")} \xB7 \u6B64\u9875\u9762\u53EA\u76D1\u542C 127.0.0.1</footer>
@@ -27858,6 +27962,17 @@ async function renderPage(options) {
         } catch (error) {
           window.prompt('\u590D\u5236\u4E0B\u9762\u7684\u914D\u5BF9\u94FE\u63A5', button.dataset.copy || '');
         }
+      });
+    });
+    document.querySelectorAll('[data-show-qr]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var index = button.getAttribute('data-show-qr');
+        document.querySelectorAll('[data-qr-panel]').forEach(function (panel) {
+          panel.hidden = panel.getAttribute('data-qr-panel') !== index;
+        });
+        document.querySelectorAll('[data-show-qr]').forEach(function (other) {
+          other.textContent = other === button ? '\u5DF2\u663E\u793A' : '\u4E8C\u7EF4\u7801';
+        });
       });
     });
   </script>
@@ -29060,7 +29175,10 @@ async function readObject(req) {
   return value;
 }
 function publicOrigin(req, url2) {
-  return `${url2.protocol}//${req.headers.host ?? url2.host}`;
+  const forwarded = req.headers["x-forwarded-proto"];
+  const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0]?.trim()?.toLowerCase();
+  const scheme = first === "https" || first === "http" ? first : url2.protocol.replace(/:$/, "");
+  return `${scheme}://${req.headers.host ?? url2.host}`;
 }
 function errorMessage2(error62) {
   return error62 instanceof Error ? error62.message : String(error62);
@@ -29381,6 +29499,7 @@ function installPlugin() {
 function parsePairArgs(args) {
   const options = {
     tunnel: false,
+    tunnelProvider: "auto",
     json: false,
     open: true,
     ui: true,
@@ -29389,8 +29508,26 @@ function parsePairArgs(args) {
   const values = args[0] === "pair" || args[0] === "serve" ? args.slice(1) : args;
   for (let index = 0; index < values.length; index += 1) {
     const value = values[index];
-    if (value === "--tunnel") options.tunnel = true;
-    else if (value === "--remote" || value === "--lan") options.tunnel = false;
+    if (value === "--tunnel") {
+      options.tunnel = true;
+      options.tunnelProvider = "auto";
+    } else if (value === "--cloudflare" || value === "--serveo") {
+      options.tunnel = true;
+      options.tunnelProvider = value === "--serveo" ? "serveo" : "cloudflare";
+    } else if (value === "--no-tunnel") options.tunnel = false;
+    else if (value === "--tunnel-provider") {
+      const provider = values[++index];
+      if (provider === "auto" || provider === "cloudflare" || provider === "serveo") {
+        options.tunnel = true;
+        options.tunnelProvider = provider;
+      }
+    } else if (value.startsWith("--tunnel-provider=")) {
+      const provider = value.slice(18);
+      if (provider === "auto" || provider === "cloudflare" || provider === "serveo") {
+        options.tunnel = true;
+        options.tunnelProvider = provider;
+      }
+    } else if (value === "--remote" || value === "--lan") options.tunnel = false;
     else if (value === "--json") options.json = true;
     else if (value === "--no-open") options.open = false;
     else if (value === "--no-ui") options.ui = false;
@@ -29401,6 +29538,10 @@ function parsePairArgs(args) {
     else if (value.startsWith("--ui-port=")) options.uiPort = positivePort(value.slice(10));
     else if (value === "--workspace") options.workspace = values[++index];
     else if (value.startsWith("--workspace=")) options.workspace = value.slice(12);
+    else if (value === "--public-url") options.publicUrl = values[++index];
+    else if (value.startsWith("--public-url=")) options.publicUrl = value.slice(13);
+    else if (value === "--relay") options.relayUrl = values[++index];
+    else if (value.startsWith("--relay=")) options.relayUrl = value.slice(8);
     else if (!value.startsWith("-") && !options.workspace) options.workspace = value;
   }
   return options;
@@ -29419,7 +29560,11 @@ Usage:
 
 Options:
   --remote         Bind the bridge to 0.0.0.0 for the same Wi-Fi (default)
-  --tunnel         Publish through a temporary Cloudflare tunnel (cloudflared required)
+  --tunnel         Publish through a public tunnel (Cloudflare first, Serveo fallback)
+  --tunnel-provider auto|cloudflare|serveo
+                   Choose the public tunnel provider
+  --public-url URL Use an existing public HTTPS tunnel (ngrok, frp, named Cloudflare, Tailscale Funnel)
+  --relay URL      Connect through a relay server (same as ALMA_RELAY_URL)
   --workspace DIR  Workspace to expose to the phone (default: current directory)
   --port N         Bridge port (default: 8787)
   --ui-port N      Local pairing dashboard port (default: 8788)
@@ -29428,6 +29573,14 @@ Options:
   --no-ui          Do not start the local pairing dashboard
   -h, --help       Show this help
 `;
+}
+function detachOnExit(child) {
+  const stop = () => {
+    if (child.exitCode === null && !child.killed) child.kill();
+  };
+  process.once("exit", stop);
+  process.once("SIGINT", stop);
+  process.once("SIGTERM", stop);
 }
 async function startCloudflareTunnel(port) {
   const cloudflared = process.env.CLOUDFLARED_COMMAND ?? "cloudflared";
@@ -29449,18 +29602,17 @@ async function startCloudflareTunnel(port) {
     windowsHide: true
   });
   let tunnelUrl;
-  let failed;
-  let settle2;
-  const ready = new Promise((resolveReady, rejectReady) => {
-    settle2 = resolveReady;
+  let ready = false;
+  const result = await new Promise((resolveReady, rejectReady) => {
     const fail = (error62) => {
-      if (failed || tunnelUrl) return;
-      failed = error62;
+      if (ready) return;
+      clearTimeout(timer);
+      if (child.exitCode === null && !child.killed) child.kill();
       rejectReady(error62);
     };
     const timer = setTimeout(
-      () => fail(new Error("Timed out after 60s waiting for a trycloudflare.com URL.")),
-      6e4
+      () => fail(new Error("Timed out after 35s waiting for a trycloudflare.com URL.")),
+      35e3
     );
     const handleLine = (line) => {
       if (!tunnelUrl) process.stderr.write(`[cloudflared] ${line}
@@ -29468,11 +29620,10 @@ async function startCloudflareTunnel(port) {
       const found = extractCloudflareTunnelUrl(line);
       if (!found || tunnelUrl) return;
       tunnelUrl = found;
+      ready = true;
       clearTimeout(timer);
-      process.env.BRIDGE_HOST = "127.0.0.1";
-      process.env.BRIDGE_PUBLIC_URL = found;
       console.log(`[tunnel] Public URL: ${found}`);
-      settle2?.();
+      resolveReady({ provider: "cloudflare", url: found, child });
     };
     for (const stream of [child.stdout, child.stderr]) {
       if (stream) (0, import_node_readline2.createInterface)({ input: stream }).on("line", handleLine);
@@ -29490,6 +29641,7 @@ async function startCloudflareTunnel(port) {
         );
         return;
       }
+      if (!ready) return;
       console.error(
         `[tunnel] cloudflared exited (code=${code ?? "null"}, signal=${signal ?? "none"}); stopping the bridge.`
       );
@@ -29497,14 +29649,100 @@ async function startCloudflareTunnel(port) {
       process.emit("SIGTERM");
     });
   });
-  await ready;
-  const stop = () => {
-    if (child.exitCode === null && !child.killed) child.kill();
-  };
-  process.once("exit", stop);
-  process.once("SIGINT", stop);
-  process.once("SIGTERM", stop);
-  return child;
+  detachOnExit(child);
+  return result;
+}
+async function startServeoTunnel(port) {
+  const host = process.env.SERVEO_HOST ?? "serveo.net";
+  const knownHosts = process.platform === "win32" ? "NUL" : "/dev/null";
+  const args = [
+    "-o",
+    "StrictHostKeyChecking=no",
+    "-o",
+    `UserKnownHostsFile=${knownHosts}`,
+    "-o",
+    "ExitOnForwardFailure=yes",
+    "-o",
+    "ServerAliveInterval=30",
+    "-R",
+    `80:127.0.0.1:${port}`,
+    host
+  ];
+  console.log(
+    `[tunnel] Starting a Serveo SSH tunnel to http://127.0.0.1:${port} ...`
+  );
+  const child = (0, import_node_child_process4.spawn)("ssh", args, {
+    env: process.env,
+    stdio: ["ignore", "pipe", "pipe"],
+    windowsHide: true
+  });
+  let tunnelUrl;
+  let ready = false;
+  const result = await new Promise((resolveReady, rejectReady) => {
+    const fail = (error62) => {
+      if (ready) return;
+      clearTimeout(timer);
+      if (child.exitCode === null && !child.killed) child.kill();
+      rejectReady(error62);
+    };
+    const timer = setTimeout(
+      () => fail(new Error("Timed out after 45s waiting for a serveo.net URL.")),
+      45e3
+    );
+    const handleLine = (line) => {
+      if (!tunnelUrl) process.stderr.write(`[serveo] ${line}
+`);
+      const found = line.match(/Forwarding HTTP traffic from (https:\/\/\S+)/i)?.[1];
+      if (!found || tunnelUrl) return;
+      tunnelUrl = found.replace(/\/+$/, "");
+      ready = true;
+      clearTimeout(timer);
+      console.log(`[tunnel] Public URL: ${tunnelUrl}`);
+      resolveReady({ provider: "serveo", url: tunnelUrl, child });
+    };
+    for (const stream of [child.stdout, child.stderr]) {
+      if (stream) (0, import_node_readline2.createInterface)({ input: stream }).on("line", handleLine);
+    }
+    child.once("error", (error62) => {
+      fail(new Error(`Could not start 'ssh': ${error62.message}`));
+    });
+    child.once("exit", (code, signal) => {
+      if (!tunnelUrl) {
+        fail(
+          new Error(
+            `Serveo ssh exited before publishing a URL (code=${code ?? "null"}, signal=${signal ?? "none"}).`
+          )
+        );
+        return;
+      }
+      if (!ready) return;
+      console.error(
+        `[tunnel] Serveo ssh exited (code=${code ?? "null"}, signal=${signal ?? "none"}); stopping the bridge.`
+      );
+      process.exitCode = 1;
+      process.emit("SIGTERM");
+    });
+  });
+  detachOnExit(child);
+  return result;
+}
+async function startPublicTunnel(port, preference) {
+  const providers = preference === "auto" ? ["cloudflare", "serveo"] : [preference];
+  for (const provider of providers) {
+    try {
+      const tunnel = provider === "cloudflare" ? await startCloudflareTunnel(port) : await startServeoTunnel(port);
+      process.env.BRIDGE_PUBLIC_URL = tunnel.url;
+      return tunnel;
+    } catch (error62) {
+      console.error(
+        `[tunnel] ${provider} failed: ${error62 instanceof Error ? error62.message : String(error62)}`
+      );
+    }
+  }
+  console.error(
+    "[tunnel] No public tunnel is available; continuing with LAN only. Configure ALMA_RELAY_URL, BRIDGE_PUBLIC_URL, or Tailscale for different networks."
+  );
+  return void 0;
 }
 async function main2() {
   if (process.argv[2] === "install-plugin") {
@@ -29516,7 +29754,9 @@ async function main2() {
     console.log(usage());
     return;
   }
-  process.env.BRIDGE_HOST = options.tunnel ? "127.0.0.1" : "0.0.0.0";
+  process.env.BRIDGE_HOST = "0.0.0.0";
+  if (options.publicUrl) process.env.BRIDGE_PUBLIC_URL = options.publicUrl;
+  if (options.relayUrl) process.env.ALMA_RELAY_URL = options.relayUrl;
   if (options.port) process.env.BRIDGE_PORT = String(options.port);
   if (options.workspace) process.env.BRIDGE_WORKSPACES = (0, import_node_path4.resolve)(options.workspace);
   process.env.BRIDGE_PAIR_UI = options.ui ? "1" : "0";
@@ -29525,7 +29765,7 @@ async function main2() {
   if (!options.open) process.env.BRIDGE_PAIR_NO_OPEN = "1";
   if (options.tunnel) {
     const port = positivePort(process.env.BRIDGE_PORT) ?? 8787;
-    await startCloudflareTunnel(port);
+    await startPublicTunnel(port, options.tunnelProvider);
   }
   await Promise.resolve().then(() => (init_main(), main_exports));
 }

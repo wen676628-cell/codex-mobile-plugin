@@ -19,10 +19,10 @@ const TOOLS = [
       properties: {
         network: {
           type: "string",
-          enum: ["lan", "tunnel"],
+          enum: ["auto", "lan", "tunnel"],
           description:
-            "lan = same Wi-Fi (default); tunnel = temporary Cloudflare tunnel for different networks.",
-          default: "lan",
+            "auto = LAN plus a public tunnel (Cloudflare first, Serveo SSH fallback) and every other configured route; lan = same Wi-Fi only; tunnel = force public tunnel attempt.",
+          default: "auto",
         },
         workspace: {
           type: "string",
@@ -111,7 +111,7 @@ function quoteForShell(value) {
 
 function buildLaunch(options) {
   const args = [
-    options.network === "tunnel" ? "--tunnel" : "--remote",
+    options.network === "lan" ? "--remote" : "--tunnel",
     "--json",
   ];
   if (options.open_dashboard === false) args.push("--no-open");
@@ -179,16 +179,47 @@ function buildLaunch(options) {
 }
 
 function formatRoutes(details) {
+  function routeLabel(endpoint) {
+    if (endpoint.kind === "lan") return "同一 Wi-Fi";
+    if (endpoint.kind === "tailscale") return "Tailscale 私有网络";
+    if (endpoint.kind === "relay") return "任意网络 · Alma Relay / 自建中继";
+    if (endpoint.kind === "configured") return "已配置地址";
+    if (endpoint.kind === "public") {
+      const host = (() => {
+        try {
+          return new URL(endpoint.url).hostname.toLowerCase();
+        } catch {
+          return "";
+        }
+      })();
+      if (host.includes("trycloudflare.com")) return "任意网络 · Cloudflare 隧道";
+      if (host.includes("serveousercontent.com") || host.includes("serveo.net")) {
+        return "任意网络 · Serveo 隧道";
+      }
+      return "任意网络 · 公网 HTTPS";
+    }
+    return endpoint.label;
+  }
   const routes = (details.endpoints ?? [])
     .filter((endpoint) => endpoint.kind !== "loopback" && endpoint.pairingLink)
-    .map((endpoint) => `- ${endpoint.label}: ${endpoint.url}\n  ${endpoint.pairingLink}`);
+    .map((endpoint) => `- ${routeLabel(endpoint)}: ${endpoint.url}\n  ${endpoint.pairingLink}`);
   return routes.length ? routes.join("\n") : "- 暂无手机可达地址";
+}
+
+function hasCrossNetworkRoute(details) {
+  return (details.endpoints ?? []).some(
+    (endpoint) =>
+      endpoint.kind === "public" ||
+      endpoint.kind === "relay" ||
+      endpoint.kind === "tailscale",
+  );
 }
 
 function formatPairing(details, source) {
   const dashboard = details.dashboardUrl
     ? `\n配对页面（仅本机）：${details.dashboardUrl}`
     : "";
+  const missingCrossNetwork = !hasCrossNetworkRoute(details);
   return [
     "Codex Mobile 配对已启动。",
     dashboard,
@@ -197,6 +228,19 @@ function formatPairing(details, source) {
     "",
     "可用连接方案：",
     formatRoutes(details),
+    "",
+    ...(missingCrossNetwork
+      ? [
+          "注意：当前没有可用的跨网地址（Cloudflare 与 Serveo 均未连通，也没有配置 Relay / Tailscale / 固定 HTTPS）。",
+          "不同网络请任选一种后重新配对：",
+          "  1) Tailscale：电脑和手机登录同一 Tailscale 账号，再运行一次 pair_device",
+          "  2) 自建/托管 Relay：设置 ALMA_RELAY_URL 后重新运行",
+          "  3) 已有 HTTPS 隧道：npx -y github:wen676628-cell/codex-mobile-plugin pair --remote --public-url https://你的公网地址",
+          "  4) 同一 Wi-Fi：直接使用上面的局域网地址，无需跨网",
+          "",
+        ]
+      : []),
+    "不同网络方案：Cloudflare / Serveo 自动回退、Alma Relay、Tailscale 私有网络、已命名 Cloudflare/ngrok/frp HTTPS、手动粘贴链接；配对页面已全部列出。",
     "",
     "手机端：打开 Codex Mobile → 扫码，扫描电脑端配对页面中的二维码；无法扫码时复制上面的 codexremote:// 链接，在“手动添加服务器”里粘贴。",
     "",
@@ -211,7 +255,7 @@ async function startPairing(options = {}) {
     return textResult(`配对已经在运行。\n\n${formatPairing(session.details, session.source)}`);
   }
 
-  const network = options.network === "tunnel" ? "tunnel" : "lan";
+  const network = options.network === "lan" ? "lan" : "tunnel";
   const launch = buildLaunch({
     network,
     workspace: typeof options.workspace === "string" ? options.workspace : undefined,
@@ -242,7 +286,7 @@ async function startPairing(options = {}) {
           true,
         ),
       );
-    }, 60_000);
+    }, 150_000);
 
     const ready = (details) => {
       if (settled) return;
@@ -361,7 +405,7 @@ function handleMessage(message) {
           ? params.protocolVersion
           : "2024-11-05",
       capabilities: { tools: {} },
-      serverInfo: { name: "codex-mobile", version: "0.1.2" },
+      serverInfo: { name: "codex-mobile", version: "0.1.3" },
       instructions:
         "Use pair_device to start Codex Mobile pairing. The bridge stays running in the background until stop_pairing is called.",
     });

@@ -39,12 +39,21 @@ $codex-mobile-pair
 3. 返回二维码、配对链接和当前可用的网络方案；
 4. 在手机端打开 Codex Mobile，扫码，或粘贴 `codexremote://pair...` 链接。
 
-需要不同网络访问时，在提示里说明“用任意网络/隧道配对”，插件会改用 `cloudflared` 临时隧道。需要长期远程访问时，在电脑端配置 `ALMA_RELAY_URL` 或 `BRIDGE_PUBLIC_URL` 后再启动配对。
+默认的 `pair_device` 会同时保留同一 Wi-Fi 地址，并尝试不同网络方案：
+
+- Cloudflare Quick Tunnel（优先）
+- Serveo SSH 隧道（Cloudflare 429 / 不可用时自动回退）
+- Alma Relay（配置 `ALMA_RELAY_URL` 后）
+- Tailscale 100.x 私有地址（自动发现）
+- 已命名 Cloudflare / ngrok / frp 等 HTTPS（配置 `BRIDGE_PUBLIC_URL` 后）
+- 手动粘贴配对链接
+
+配对页面会列出所有当前可用路线和需要配置的路线命令。
 
 没有安装 Codex 插件时，也可以直接用公开 CLI 启动同一流程：
 
 ```powershell
-npx -y github:wen676628-cell/codex-mobile-plugin pair --remote
+npx -y github:wen676628-cell/codex-mobile-plugin pair --remote --tunnel
 ```
 
 ## 工具
@@ -60,7 +69,8 @@ npx -y github:wen676628-cell/codex-mobile-plugin pair --remote
 - Node.js 22+
 - Codex CLI/Desktop，支持 plugins 和 MCP
 - 同一 Wi-Fi：电脑与手机在同一局域网，放行防火墙中的 Node.js
-- 任意网络：安装 `cloudflared` 后选择 tunnel 模式
+- 任意网络（自动）：`pair --remote --tunnel` 先试 Cloudflare Quick Tunnel，遇到 429 或不可用时自动回退 Serveo SSH 隧道
+- 任意网络（其他方案）：`--relay https://relay.example.com`、Tailscale 100.x、`--public-url https://你的固定HTTPS地址`（ngrok / frp / 命名 Cloudflare Tunnel），配对页面会全部列出
 - 插件优先使用自带的 `scripts/codex-mobile-cli.cjs`；设置 `CODEX_MOBILE_REPO` 时也可改用本地 Bridge 源码
 
 ## 本地开发
