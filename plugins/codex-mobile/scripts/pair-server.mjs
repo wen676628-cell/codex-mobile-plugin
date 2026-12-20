@@ -405,7 +405,7 @@ function handleMessage(message) {
           ? params.protocolVersion
           : "2024-11-05",
       capabilities: { tools: {} },
-      serverInfo: { name: "codex-mobile", version: "0.1.3" },
+      serverInfo: { name: "codex-mobile", version: "0.1.4" },
       instructions:
         "Use pair_device to start Codex Mobile pairing. The bridge stays running in the background until stop_pairing is called.",
     });

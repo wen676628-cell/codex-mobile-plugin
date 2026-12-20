@@ -27821,15 +27821,52 @@ async function renderPage(options) {
     if (right === preferred) return 1;
     return 0;
   });
+  const combinedLink = details.pairingLink;
+  const combinedDirectCount = (() => {
+    if (!combinedLink) return 0;
+    try {
+      return new URL(combinedLink).searchParams.getAll("direct").length;
+    } catch {
+      return 0;
+    }
+  })();
+  const showCombined = Boolean(
+    combinedLink && (routable.length > 1 || combinedDirectCount > 1)
+  );
+  const qrOffset = showCombined ? 1 : 0;
   const routes = routable.map(
-    (endpoint, index) => renderEndpoint(endpoint, index, endpoint === preferred)
+    (endpoint, index) => renderEndpoint(endpoint, index + qrOffset, endpoint === preferred)
   ).join("\n");
+  const combinedCard = showCombined && combinedLink ? `
+    <article class="route primary">
+      <div class="route-head">
+        <span class="tag">\u5168\u90E8\u8DEF\u7EBF \xB7 \u63A8\u8350</span>
+        <span class="primary-tag">\u626B\u7801\u4E00\u6B21\u5C31\u591F</span>
+        <span class="route-url">\u516C\u7F51 / Tailscale / \u540C\u4E00 Wi-Fi \u90FD\u4F1A\u81EA\u52A8\u5C1D\u8BD5</span>
+      </div>
+      <div class="copy-row">
+        <code class="link">${escapeHtml(combinedLink)}</code>
+        <div class="route-actions">
+          <button class="copy secondary" type="button" data-show-qr="0">\u4E8C\u7EF4\u7801</button>
+          <button class="copy" type="button" data-copy="${escapeHtml(combinedLink)}">\u590D\u5236\u94FE\u63A5</button>
+        </div>
+      </div>
+    </article>` : "";
   const qrPanels = [];
+  if (showCombined && combinedLink) {
+    const qr = await renderQr(combinedLink);
+    qrPanels.push(`
+      <div class="qr-panel" data-qr-panel="0">
+        <div class="qr-kind">\u5168\u90E8\u8DEF\u7EBF \xB7 \u63A8\u8350</div>
+        <pre aria-label="\u5168\u90E8\u8DEF\u7EBF\u4E8C\u7EF4\u7801">${escapeHtml(qr)}</pre>
+        <div class="qr-url">\u626B\u7801\u4E00\u6B21\uFF0C\u624B\u673A\u81EA\u52A8\u9009\u62E9\u80FD\u8FDE\u901A\u7684\u516C\u7F51 / Tailscale / \u540C\u4E00 Wi-Fi \u5730\u5740</div>
+      </div>`);
+  }
   for (let index = 0; index < routable.length; index += 1) {
     const endpoint = routable[index];
     const qr = await renderQr(endpoint.pairingLink);
     qrPanels.push(`
-      <div class="qr-panel" data-qr-panel="${index}"${endpoint === preferred ? "" : " hidden"}>
+      <div class="qr-panel" data-qr-panel="${index + qrOffset}"${!showCombined && endpoint === preferred ? "" : " hidden"}>
         <div class="qr-kind">${escapeHtml(endpointKindLabel(endpoint))}</div>
         <pre aria-label="${escapeHtml(endpointKindLabel(endpoint))}\u4E8C\u7EF4\u7801">${escapeHtml(qr)}</pre>
         <div class="qr-url">${escapeHtml(endpoint.url)}</div>
@@ -27914,8 +27951,8 @@ async function renderPage(options) {
       </section>
       <section class="card">
         <h2>\u53EF\u7528\u914D\u5BF9\u94FE\u63A5</h2>
-        ${routes || `<p class="hint">\u6CA1\u6709\u53EF\u7528\u7684\u624B\u673A\u94FE\u63A5\u3002\u8BF7\u91CD\u542F\u914D\u5BF9\u5E76\u5141\u8BB8\u5C40\u57DF\u7F51\u8BBF\u95EE\uFF0C\u6216\u914D\u7F6E Relay / \u516C\u7F51 URL\u3002</p>`}
-        ${hasRoutable ? `<p class="hint">\u70B9\u4EFB\u610F\u8DEF\u7531\u7684\u201C\u4E8C\u7EF4\u7801\u201D\u53EF\u5207\u6362\u5DE6\u4FA7\u4E8C\u7EF4\u7801\uFF1B\u4E0D\u540C\u7F51\u7EDC\u8BF7\u4F18\u5148\u4F7F\u7528\u516C\u7F51\u3001Relay \u6216 Tailscale \u8DEF\u7EBF\u3002</p>` : ""}
+        ${combinedCard}${routes || `<p class="hint">\u6CA1\u6709\u53EF\u7528\u7684\u624B\u673A\u94FE\u63A5\u3002\u8BF7\u91CD\u542F\u914D\u5BF9\u5E76\u5141\u8BB8\u5C40\u57DF\u7F51\u8BBF\u95EE\uFF0C\u6216\u914D\u7F6E Relay / \u516C\u7F51 URL\u3002</p>`}
+        ${hasRoutable ? `<p class="hint">\u63A8\u8350\u76F4\u63A5\u626B\u5DE6\u4FA7\u201C\u5168\u90E8\u8DEF\u7EBF\u201D\u4E8C\u7EF4\u7801\uFF1A\u4E00\u6B21\u914D\u5BF9\u5373\u53EF\u5728\u516C\u7F51\u3001Tailscale \u548C\u540C\u4E00 Wi-Fi \u4E4B\u95F4\u81EA\u52A8\u9009\u62E9\u3002\u4E5F\u53EF\u4EE5\u70B9\u5355\u6761\u8DEF\u7531\u7684\u201C\u4E8C\u7EF4\u7801\u201D\u53EA\u663E\u793A\u8BE5\u5730\u5740\u3002</p>` : ""}
         <h2 class="section-title">\u4E0D\u540C\u7F51\u7EDC\u8FDE\u63A5\u65B9\u6848</h2>
         ${option(
     "Cloudflare / Serveo \u4E34\u65F6\u96A7\u9053",
@@ -28208,12 +28245,13 @@ var init_opencode_compat = __esm({
         listener({ type: "server.connected" });
         return () => this.listeners.delete(listener);
       }
-      info(origin) {
+      info(origin, extraUrls = []) {
         const host = this.bridge.getHostInfo();
+        const urls = [.../* @__PURE__ */ new Set([...origin ? [origin] : [], ...extraUrls])];
         return {
           version: `codex-bridge-${host.version}`,
           pid: process.pid,
-          ...origin ? { urls: [origin] } : {},
+          ...urls.length ? { urls } : {},
           paths: { tmp: (0, import_node_os3.tmpdir)() }
         };
       }
@@ -28688,6 +28726,7 @@ function createBridgeServer(options) {
   const token = options.token ?? process.env.BRIDGE_TOKEN;
   const host = options.host ?? "127.0.0.1";
   const requestedPort = options.port ?? 0;
+  const pairingUrls = options.pairingUrls ?? [];
   const server = (0, import_node_http3.createServer)((req, res) => {
     void handleHttp(req, res).catch((error62) => {
       if (!res.headersSent) sendJson(res, 500, { error: errorMessage2(error62) });
@@ -28878,7 +28917,7 @@ function createBridgeServer(options) {
         return true;
       }
       if (method === "GET" && path === "/api/info") {
-        sendJson(res, 200, compat.info(publicOrigin(req, url2)));
+        sendJson(res, 200, compat.info(publicOrigin(req, url2), pairingUrls));
         return true;
       }
       if (method === "GET" && path === "/api/location") {
@@ -29287,11 +29326,13 @@ async function main() {
     }
   });
   await bridge.start();
+  const pairingUrls = [];
   const bridgeServer = createBridgeServer({
     bridge,
     token,
     host: process.env.BRIDGE_HOST ?? "127.0.0.1",
-    port: Number(process.env.BRIDGE_PORT ?? 8787)
+    port: Number(process.env.BRIDGE_PORT ?? 8787),
+    pairingUrls
   });
   const listening = await bridgeServer.listen();
   let relayAgent;
@@ -29341,6 +29382,9 @@ async function main() {
     interfaces: (0, import_node_os6.networkInterfaces)()
   };
   const pairing = buildBridgePairingDetails(pairingInput);
+  pairingUrls.push(
+    ...pairing.endpoints.filter((endpoint) => endpoint.kind !== "loopback" && endpoint.pairingLink).map((endpoint) => endpoint.url)
+  );
   console.log(
     `Codex Mobile Bridge listening on ${bridgeHost}:${listening.port} (this computer: ${pairing.localUrl})`
   );

@@ -11,7 +11,7 @@ Use the `codex-mobile` MCP server for pairing. It starts Codex Bridge in the bac
 
 1. Call `pair_device` with `network: "auto"` by default: it keeps every LAN address and also tries a public tunnel (Cloudflare Quick Tunnel first, Serveo SSH fallback), Relay if configured, and Tailscale if present. Use `network: "lan"` only when the user explicitly wants same-Wi-Fi only.
 2. Show the returned dashboard URL and pairing link in the reply.
-3. Tell the user to open Codex Mobile on the phone, tap **扫码**, and scan the QR code on the computer dashboard. If the camera is unavailable, copy the pairing link and use **手动添加服务器**.
+3. Tell the user to open Codex Mobile on the phone, tap **扫码**, and scan the default **全部路线** QR code on the computer dashboard — one scan carries public, Tailscale and LAN addresses, so no additional setup is needed. If the camera is unavailable, copy the all-route pairing link and use **手动添加服务器**.
 4. Leave the bridge running. Do not stop it unless the user asks.
 
 ## Inspect or stop

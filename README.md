@@ -48,7 +48,7 @@ $codex-mobile-pair
 - 已命名 Cloudflare / ngrok / frp 等 HTTPS（配置 `BRIDGE_PUBLIC_URL` 后）
 - 手动粘贴配对链接
 
-配对页面会列出所有当前可用路线和需要配置的路线命令。
+配对页面会列出所有当前可用路线和需要配置的路线命令；默认二维码是**全部路线合并链接**，扫一次即可，手机会自动在公网 / Tailscale / 同一 Wi-Fi 之间选择。
 
 没有安装 Codex 插件时，也可以直接用公开 CLI 启动同一流程：
 
