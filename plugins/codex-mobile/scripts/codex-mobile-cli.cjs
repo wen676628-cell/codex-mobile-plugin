@@ -27815,9 +27815,7 @@ function option(title, description, command, active) {
 }
 async function renderPage(options) {
   const { details } = options;
-  const preferred = details.endpoints.find(
-    (endpoint) => endpoint.pairingLink === details.pairingLink
-  );
+  const preferred = details.endpoints.find((endpoint) => endpoint.kind === "relay" && endpoint.pairingLink) ?? details.endpoints.find((endpoint) => endpoint.kind === "public" && endpoint.pairingLink) ?? details.endpoints.find((endpoint) => endpoint.kind === "tailscale" && endpoint.pairingLink) ?? details.endpoints.find((endpoint) => endpoint.kind === "lan" && endpoint.pairingLink) ?? details.endpoints.find((endpoint) => endpoint.kind === "configured" && endpoint.pairingLink);
   const routable = details.endpoints.filter((endpoint) => endpoint.kind !== "loopback" && endpoint.pairingLink).sort((left, right) => {
     if (left === preferred) return -1;
     if (right === preferred) return 1;
