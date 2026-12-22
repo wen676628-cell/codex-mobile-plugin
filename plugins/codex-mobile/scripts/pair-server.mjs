@@ -244,7 +244,7 @@ function formatPairing(details, source) {
       : []),
     "不同网络方案：OpenTunnel 固定域名（优先，重启不变）、Cloudflare / Serveo 自动回退、Alma Relay、Tailscale 私有网络、已命名 Cloudflare/ngrok/frp HTTPS、手动粘贴链接；配对页面已全部列出。",
     "",
-    "手机端：打开 Codex Mobile → 扫码，扫描电脑端配对页面中的二维码；无法扫码时复制上面的 codexremote:// 链接，在“手动添加服务器”里粘贴。",
+    "手机端：打开 Codex Mobile → 点“扫码”，扫描电脑端配对页面中的二维码；扫码不方便时复制上面的 codexremote:// 链接，在手机端点“粘贴链接”粘贴。",
     "",
     `启动来源：${source}。保持当前进程运行；连接期间电脑不能休眠。`,
   ]
@@ -407,7 +407,7 @@ function handleMessage(message) {
           ? params.protocolVersion
           : "2024-11-05",
       capabilities: { tools: {} },
-      serverInfo: { name: "codex-mobile", version: "0.1.5" },
+      serverInfo: { name: "codex-mobile", version: "0.1.6" },
       instructions:
         "Use pair_device to start Codex Mobile pairing. The bridge stays running in the background until stop_pairing is called.",
     });

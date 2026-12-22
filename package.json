@@ -1,6 +1,6 @@
 {
   "name": "codex-mobile-plugin",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": false,
   "type": "module",
   "description": "Codex desktop plugin and public CLI for Codex Mobile pairing",
