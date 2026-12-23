@@ -1,6 +1,6 @@
 {
   "name": "codex-mobile",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Start Codex Mobile Bridge pairing from Codex desktop and show the QR code or pairing link.",
   "author": {
     "name": "Codex Mobile"
