@@ -27,7 +27,7 @@ const TOOLS = [
         workspace: {
           type: "string",
           description:
-            "Optional absolute workspace directory to expose to the phone. Defaults to the current directory.",
+            "Optional absolute workspace directory to restrict the phone to. Omit it to expose all Codex sessions across workspaces.",
         },
         open_dashboard: {
           type: "boolean",
@@ -407,7 +407,7 @@ function handleMessage(message) {
           ? params.protocolVersion
           : "2024-11-05",
       capabilities: { tools: {} },
-      serverInfo: { name: "codex-mobile", version: "0.1.7" },
+  serverInfo: { name: "codex-mobile", version: "0.1.8" },
       instructions:
         "Use pair_device to start Codex Mobile pairing. The bridge stays running in the background until stop_pairing is called.",
     });
