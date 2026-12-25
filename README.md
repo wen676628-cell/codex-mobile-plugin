@@ -7,7 +7,7 @@ Codex 桌面端插件，用于启动 **Codex Mobile Bridge** 的手机配对流�
 - 在后台启动 Codex Bridge，并打开只监听 `127.0.0.1` 的配对页面；
 - 把二维码、`codexremote://pair` 链接、同一 Wi-Fi / OpenTunnel 固定域名 / Cloudflare / Serveo / Alma Relay 等连接方案交给 Codex，并保持进程运行。
 
-最新版本：[v0.1.10](https://github.com/wen676628-cell/codex-mobile-plugin/releases/tag/v0.1.10)（含 npm 包、单文件 CLI 与校验和）。v0.1.10 内置的 Bridge CLI 支持回合级消息、待审批查询、会话级允许、无历史时的默认工作区与隧道自动重启。
+最新版本：[v0.1.11](https://github.com/wen676628-cell/codex-mobile-plugin/releases/tag/v0.1.11)（含 npm 包、单文件 CLI 与校验和）。v0.1.11 内置的 Bridge CLI 支持回合级消息、待审批查询、会话级允许、无历史时的默认工作区与隧道自动重启。
 
 v0.1.8 默认同步全部 Codex 会话：不传 `workspace` 时会自动发现所有工作区和历史会话；只有明确传 `workspace` 时才限制到指定目录。内置 Bridge CLI 同时把会话历史改为默认返回最近 400 条，避免大会话在手机上加载空白。
 
